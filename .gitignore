@@ -17,6 +17,7 @@ dependency-reduced-pom.xml
 .vscode/
 
 # Runtime / test plugin jars & OS metadata
+!libs/*.jar
 *.log
 hs_err_pid*
 replay_pid*

@@ -1,0 +1,57 @@
+# ShitBotUltra 节点连接配置（Bukkit / Paper / Folia / Velocity / BungeeCord / Nukkit-MOT）
+# 修改后执行 /sbu reload 重新连接（部分平台需重启生效时会在日志提示）。
+
+core:
+  # 本地回环可使用 ws://；远程连接必须使用 wss://
+  endpoint: "ws://127.0.0.1:17880/bridge/v1"
+  # 以下三项与 token 必须与 Core 控制台中的节点配置完全一致
+  node-id: "survival"
+  network-id: "main"
+  server-id: "survival"
+  # 身份模式：online / forwarded / offline（须与所属服务器群组一致）
+  identity-mode: "offline"
+  # 节点令牌（32-4096 位不含空白的可打印 ASCII 字符）；留空时可改用环境变量 SBU_NODE_TOKEN
+  token: ""
+  # 普通请求超时（毫秒，范围 100-30000）
+  request-timeout-ms: 3000
+
+roles:
+  # 会话主节点：单服设为 true；群组网络仅给唯一权威节点（通常为代理端）设为 true
+  session-authority: true
+  # 登录准入网关：是否向 Core 请求绑定/白名单授权
+  login-gate: true
+  # Core 暂不可用或超时时的登录策略：true = 拒绝登录（推荐）；false = 临时放行
+  fail-closed: true
+  # 是否向 Core 转发玩家聊天
+  forward-chat: true
+  # 聊天转发触发前缀（留空表示转发全部非空聊天；非空时仅转发并剥离该前缀）
+  chat-prefix: ""
+  # 是否上报开服就绪 / 进退服事件
+  report-lifecycle: true
+
+telemetry:
+  # 是否定时主动上报 TPS / MSPT / 在线人数 / JVM 与系统内存
+  enabled: true
+  # 上报间隔（秒，范围 5-300）
+  interval-seconds: 15
+
+actions:
+  # 按需声明本节点支持的游戏动作（Core 仍会与管理端 allowed_actions 取交集）
+  chat-send: true
+  player-kick: true
+  command-execute: true
+  # 仅 Bukkit/Paper/Folia 与 Nukkit-MOT 后端支持；代理端（Velocity/BungeeCord）自动禁用
+  inventory-read: true
+  tps-read: true
+  permission-check: true
+  # 仅当后端安装并启用 PlaceholderAPI 时生效
+  placeholder-resolve: true
+  # 密码重置/修改桥接：需接入 AuthProvider（如 AuthMe）后才真正声明支持
+  password-reset: false
+  password-change: false
+
+auth:
+  # 认证插件预留对接方式：authme / none（当前已预留 AuthMeHook 框架，待填入 AuthMe API）
+  provider: "authme"
+  # 收到 require_force_change=true 时，若玩家在线是否调用强制登出
+  force-logout-online: true

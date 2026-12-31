@@ -1,0 +1,6 @@
+name: ShitBotUltra
+version: '${project.version}'
+main: shitbotteam.ultra.minecraft.bungee.ShitBotUltraBungee
+author: ShitBot-Team
+description: ShitBotUltra Bridge adapter for BungeeCord and Waterfall
+softDepends: [ LuckPerms ]

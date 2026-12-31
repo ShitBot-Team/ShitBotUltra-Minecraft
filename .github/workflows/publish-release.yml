@@ -67,10 +67,9 @@ jobs:
         env:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          mvn -B -ntp versions:set "-DnewVersion=${VERSION}" -DgenerateBackupPoms=false
-          mvn -B -ntp verify
+          mvn -B -ntp "-Drevision=${VERSION}" verify
           mkdir -p release-assets
-          find . -path '*/target/*.jar' ! -name 'original-*' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-tests.jar' -exec cp {} release-assets/ \;
+          find . -path '*/target/*.jar' ! -name 'original-*' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-tests.jar' ! -name 'ultra-minecraft-common-*.jar' -exec cp {} release-assets/ \;
           cp LICENSE release-assets/
           [ -f THIRD_PARTY_NOTICES.md ] && cp THIRD_PARTY_NOTICES.md release-assets/ || true
           (

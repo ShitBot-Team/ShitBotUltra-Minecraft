@@ -1,0 +1,14 @@
+{
+  "id": "shitbotultra",
+  "name": "ShitBotUltra",
+  "version": "${project.version}",
+  "description": "ShitBotUltra Bridge adapter for Velocity",
+  "authors": ["ShitBot-Team"],
+  "main": "shitbotteam.ultra.minecraft.velocity.ShitBotUltraVelocity",
+  "dependencies": [
+    {
+      "id": "luckperms",
+      "optional": true
+    }
+  ]
+}

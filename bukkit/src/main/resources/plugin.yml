@@ -1,0 +1,16 @@
+name: ShitBotUltra
+version: '${project.version}'
+main: shitbotteam.ultra.minecraft.bukkit.ShitBotUltraBukkit
+folia-supported: true
+authors: [ ShitBot-Team ]
+description: ShitBotUltra Bridge adapter for Bukkit, Spigot, Paper, and Folia (1.7.10-26.4)
+softdepend: [ AuthMe, PlaceholderAPI, LuckPerms, Vault ]
+commands:
+  sbu:
+    description: ShitBotUltra management command
+    aliases: [ shitbotultra ]
+    usage: /sbu status|reload
+permissions:
+  shitbotultra.admin:
+    description: Allows administering ShitBotUltra
+    default: op

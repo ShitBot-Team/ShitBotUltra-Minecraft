@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>shitbotteam.ultra</groupId>
+    <artifactId>ultra-minecraft-parent</artifactId>
+    <version>${revision}</version>
+  </parent>
+
+  <artifactId>ultra-minecraft-common</artifactId>
+  <packaging>jar</packaging>
+  <name>ShitBotUltra Minecraft Common</name>
+
+  <dependencies>
+    <!-- Local MC-API JAR imported directly from libs/ -->
+    <dependency>
+      <groupId>shitbotteam.ultra</groupId>
+      <artifactId>ultra-minecraft-api</artifactId>
+      <scope>system</scope>
+      <systemPath>${mc-api.jar}</systemPath>
+    </dependency>
+    <!-- Explicit runtime dep for Shade packaging (pure-Java WebSocket & YAML need zero extra libs) -->
+    <dependency>
+      <groupId>com.google.code.gson</groupId>
+      <artifactId>gson</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+        <includes>
+          <include>shitbotteam/ultra/minecraft/common/minecraft-plugin.properties</include>
+        </includes>
+      </resource>
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>false</filtering>
+        <excludes>
+          <exclude>shitbotteam/ultra/minecraft/common/minecraft-plugin.properties</exclude>
+        </excludes>
+      </resource>
+      <resource>
+        <directory>${maven.multiModuleProjectDirectory}</directory>
+        <targetPath>META-INF/shitbotultra-minecraft</targetPath>
+        <filtering>false</filtering>
+        <includes>
+          <include>LICENSE</include>
+          <include>THIRD_PARTY_NOTICES.md</include>
+        </includes>
+      </resource>
+    </resources>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>embed-local-mc-api</id>
+            <phase>process-classes</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <fail message="Missing local MC-API JAR: ${mc-api.jar}">
+                  <condition>
+                    <not>
+                      <available file="${mc-api.jar}" type="file"/>
+                    </not>
+                  </condition>
+                </fail>
+                <unzip src="${mc-api.jar}" dest="${project.build.outputDirectory}" overwrite="true">
+                  <patternset>
+                    <exclude name="META-INF/*.SF"/>
+                    <exclude name="META-INF/*.RSA"/>
+                    <exclude name="META-INF/*.DSA"/>
+                    <exclude name="META-INF/MANIFEST.MF"/>
+                    <exclude name="module-info.class"/>
+                    <exclude name="META-INF/versions/**/module-info.class"/>
+                  </patternset>
+                </unzip>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

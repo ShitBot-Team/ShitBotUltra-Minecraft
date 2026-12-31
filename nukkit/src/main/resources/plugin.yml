@@ -1,0 +1,16 @@
+name: ShitBotUltra
+version: '${project.version}'
+main: shitbotteam.ultra.minecraft.nukkit.ShitBotUltraNukkit
+api: [ '1.0.0' ]
+author: ShitBot-Team
+description: ShitBotUltra Bridge adapter for Nukkit-MOT
+softdepend: [ LuckPerms ]
+commands:
+  sbu:
+    description: ShitBotUltra management command
+    aliases: [ shitbotultra ]
+    usage: /sbu status|reload
+permissions:
+  shitbotultra.admin:
+    description: Allows administering ShitBotUltra
+    default: op
