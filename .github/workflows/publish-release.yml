@@ -26,13 +26,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Ensure Maven build configuration exists
-        run: |
-          if [ ! -f pom.xml ]; then
-            echo "ShitBotUltra-Minecraft does not contain pom.xml yet; implement platform modules before cutting a release." >&2
-            exit 1
-          fi
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

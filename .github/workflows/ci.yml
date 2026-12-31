@@ -17,36 +17,13 @@ permissions:
   contents: read
 
 jobs:
-  repository-checks:
-    name: Repository Baseline
-    runs-on: ubuntu-latest
-    outputs:
-      has_maven: ${{ steps.detect.outputs.has_maven }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Check required baseline files and Maven POM
-        id: detect
-        run: |
-          test -f LICENSE
-          test -f AGENTS.md
-          test -f plan.md
-          if [ -f pom.xml ]; then
-            echo "has_maven=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_maven=false" >> "$GITHUB_OUTPUT"
-            echo "No pom.xml present yet; skipping Maven verify until platform modules land."
-          fi
-
   maven:
-    name: Maven build (${{ matrix.os }})
-    needs: repository-checks
-    if: needs.repository-checks.outputs.has_maven == 'true'
+    name: Maven build & verify (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
 
@@ -59,3 +36,34 @@ jobs:
       - name: Verify Maven build and tests
         shell: bash
         run: mvn -B -ntp verify
+
+      - name: Verify shaded platform JARs and notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          for spec in \
+            "bukkit:ShitBotUltra-Bukkit-*.jar:plugin.yml" \
+            "velocity:ShitBotUltra-Velocity-*.jar:velocity-plugin.json" \
+            "bungee:ShitBotUltra-Bungee-*.jar:bungee.yml" \
+            "nukkit:ShitBotUltra-Nukkit-*.jar:plugin.yml"; do
+            IFS=':' read -r mod pattern desc <<< "$spec"
+            jar_path=$(find "${mod}/target" -maxdepth 1 -type f -name "${pattern}" ! -name 'original-*' | head -n 1)
+            test -n "${jar_path}"
+            entries=$(jar tf "${jar_path}" | tr -d '\r')
+            printf '%s\n' "${entries}" | grep -Fqx 'META-INF/shitbotultra/LICENSE'
+            printf '%s\n' "${entries}" | grep -Fqx 'META-INF/shitbotultra/THIRD_PARTY_NOTICES.md'
+            printf '%s\n' "${entries}" | grep -Fqx 'META-INF/shitbotultra-minecraft/LICENSE'
+            printf '%s\n' "${entries}" | grep -Fqx 'META-INF/shitbotultra-minecraft/THIRD_PARTY_NOTICES.md'
+            printf '%s\n' "${entries}" | grep -Fqx 'shitbotteam/ultra/minecraft/api/mc-api.properties'
+            printf '%s\n' "${entries}" | grep -Fqx 'shitbotteam/ultra/minecraft/common/minecraft-plugin.properties'
+            printf '%s\n' "${entries}" | grep -Fqx "${desc}"
+            if printf '%s\n' "${entries}" | grep -q '^com/google/gson/'; then
+              echo "Unrelocated com/google/gson/ found in ${jar_path}" >&2
+              exit 1
+            fi
+            printf '%s\n' "${entries}" | grep -q '^shitbotteam/ultra/minecraft/lib/gson/'
+            if [ "${mod}" = "velocity" ] && printf '%s\n' "${entries}" | grep -q '^org/slf4j/'; then
+              echo "SLF4J leaked into Velocity JAR: ${jar_path}" >&2
+              exit 1
+            fi
+          done

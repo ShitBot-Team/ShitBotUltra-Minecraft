@@ -1,6 +1,6 @@
 # ShitBotUltra Minecraft 计划
 
-状态：仓库已建立，当前只包含计划、协作入口和许可证，尚未实现插件或 SDK。
+状态：多平台 Maven 工程已实现（`common`、`bukkit`、`velocity`、`bungee`、`nukkit`），基于本地 `libs/ultra-minecraft-api-*.jar` 构建；仅余需维护者提供外部资源的两项可选集成（AuthMe API JAR 与 bStats 项目 ID）。
 
 ## 定位与语言
 
@@ -24,13 +24,13 @@ JAR 是游戏侧薄适配器：监听事件并转发给 Core，按请求采集�
 
 ## 本仓库任务
 
-1. 优先落实 Paper 单服适配，再按计划扩展 Folia、Velocity / BungeeCord 和 Nukkit-MOT；正式首发矩阵由维护者确定。
-2. 先与独立 MC API 固定接口，再建立平台映射与模块；API 仓库集中实现 Core 通信，各平台独立输出 JAR 并明确 Java 运行要求。
-3. 配合 Core 与 CLI 打通文本互通、账号绑定、登录授权和必要状态采集，后续按普通版迁移表补能力。
-4. 维护者提供 bStats 项目 ID 后接入对应平台统计，保留全局与项目关闭方式。Nukkit-MOT 的统计接入方式待确认，不冒用 Bukkit 身份。
-5. 完善独立 API 的平台服务发布、占位符与代理多服，第三方 Java 插件复用同一个受管理客户端，不重复建连接；公共 API 不打包成互不兼容的多份类。
-6. 配合 Core 的白名单单文件 / 多文件合并，游戏端只应用 Core 决策；插件、机器人适配器和 Chromium 模板留在 Core，不把浏览器或业务数据库塞进 JAR。
-7. 提供版本与协议兼容提示；JAR 由平台维护流程替换并正常重启，不做运行中热卸载。CLI / Desktop / WebUI 的自动升级由对应宿主负责。
+1. [已完成] 落地 `common` 公共层与 `bukkit`（兼容 1.7.10–26.4 与 Folia 异步调度）、`velocity`、`bungee`、`nukkit` 四个平台适配器。
+2. [已完成] 对齐独立 `ShitBotUltra-MC-API` 依赖与统一 `<revision>` 版本管理，各平台独立产出 Shade JAR（重定位 `gson`，保留公共 `shitbotteam.ultra.minecraft.api`）。
+3. [已完成] 打通聊天转发、账号绑定登录准入、会话生命周期上报、背包快照、TPS/MSPT/JVM/系统遥测、权限检查与占位符解析（Bukkit 可选 PlaceholderAPI）。
+4. [待外部资源] 维护者提供 bStats 项目 ID 后接入对应平台统计，保留全局与项目关闭方式。Nukkit-MOT 的统计接入方式待确认，不冒用 Bukkit 身份。
+5. [待外部资源] Bukkit 模块已预留 `AuthMeHook`（默认 `WIRED = false`），待维护者放入 AuthMe JAR 后启用 `password.reset` / `password.change` 联动。
+6. [已完成] 实现版本与协议兼容提示（`/sbu status`、日志告警、破坏性不兼容阻止盲目重连）。
+7. [已完成] 补全 `common` / `bukkit` / `velocity` / `bungee` / `nukkit` 单元测试及跨平台 Maven CI JAR 校验（重定位、许可证声明、描述文件过滤、`slf4j` 排除）。
 
 Maven 坐标、平台模块目录与产物名称以 Core 的结构文档为准；这里不提前生成工程骨架或承诺兼容结果。普通版作为迁移参考，复用其代码时遵守原许可与版权声明。
 
