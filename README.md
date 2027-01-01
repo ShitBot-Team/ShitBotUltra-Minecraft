@@ -1,53 +1,54 @@
-# ShitBotUltra Minecraft
+# ShitBotUltra Minecraft 插件
 
-连接 `ShitBotUltra Core` 的多平台 Minecraft 薄适配插件工程（基于 [ShitBotUltra-MC-API](https://github.com/ShitBot-Team/ShitBotUltra-MC-API)）。
+装在 Minecraft 服务器 `plugins/` 里的连接插件，用来把服务器连到 ShitBotUltra Core（桌面版、命令行版或独立 Core 都行）。
 
-## 支持平台与产物
+## 选择对应 JAR
 
-| 模块 | 产物 | Java 目标 | 兼容说明 |
+| 服务端 | 文件名 | Java | 说明 |
 | --- | --- | --- | --- |
-| `bukkit` | `ShitBotUltra-Bukkit-<ver>.jar` | Java 8 | Bukkit / Spigot / Paper / Folia **1.7.10 – 26.4**（反射兼容旧版 `Player[]` `getOnlinePlayers()`、1.9+ 副手、1.13+ 材质键与耐久、Folia 区域/实体调度器、原生 TPS/MSPT 及采样兜底） |
-| `velocity` | `ShitBotUltra-Velocity-<ver>.jar` | Java 21 | Velocity 3.x 代理（异步 `LoginEvent` 准入、进退、聊天、广播、踢人、命令、权限与 JVM/系统遥测；不声明 `inventory.read` / `placeholder.resolve`） |
-| `bungee` | `ShitBotUltra-Bungee-<ver>.jar` | Java 8 | BungeeCord / Waterfall 代理（异步 `LoginEvent` 准入、进退、聊天、广播、踢人、命令、权限与 JVM/系统遥测） |
-| `nukkit` | `ShitBotUltra-Nukkit-<ver>.jar` | Java 17 | Nukkit-MOT（异步预登录、进退、聊天、背包快照、TPS/JVM/系统遥测、命令、踢人、广播与权限） |
+| Bukkit / Spigot / Paper / Purpur / Folia | `ShitBotUltra-Bukkit-<版本>.jar` | Java 8+ | 支持 1.7.10 – 26.4 |
+| Velocity 3.x | `ShitBotUltra-Velocity-<版本>.jar` | Java 21+ | 进服验证、在线名单、聊天、踢人、命令、权限与内存/CPU 状态（不支持背包读取和变量解析） |
+| BungeeCord / Waterfall | `ShitBotUltra-Bungee-<版本>.jar` | Java 8+ | 功能与 Velocity 基本一致 |
+| Nukkit-MOT | `ShitBotUltra-Nukkit-<版本>.jar` | Java 17+ | 进服验证、聊天、背包快照、TPS / 内存状态、命令、踢人与权限 |
 
-共享逻辑位于 `common` 模块，不会作为独立插件发布。
+## 配置
 
-## 本地导入 `MC-API`（`libs/`）与统一版本号
+把对应 JAR 放进 `plugins/`，启动一次生成 `plugins/ShitBotUltra/config.yml`（Velocity 在 `plugins/shitbotultra/config.yml`）。
 
-- **插件版本统一管理**：所有子模块（`common`、`bukkit`、`velocity`、`bungee`、`nukkit`）、插件描述文件（`plugin.yml` / `velocity-plugin.json` / `bungee.yml`）、产物名及运行时 `PluginInfo.VERSION` 统一由根 `pom.xml` 的 `<revision>` 控制（配合 `flatten-maven-plugin`）；发版时无需改 POM，直接传 `-Drevision=<version>` 即可：
+先去 Core 网页后台“连接与路由 → 服务器管理”建好节点（所属群组在“服务器群组”里看），然后把下面各项填成和 Core 一样：
 
-```bash
-mvn -B -ntp "-Drevision=1.0.0" verify
+```yaml
+core:
+  endpoint: "ws://127.0.0.1:17880/bridge/v1" # 本机用 ws://；远程需 Core 配好 TLS 后用 wss://
+  node-id: "survival"
+  network-id: "main"
+  server-id: "survival"
+  identity-mode: "offline"   # online=正版 / forwarded=代理转发(Bungee或Velocity) / offline=离线
+  token: "填写 Core 生成的节点令牌"           # 也可以留空改用环境变量 SBU_NODE_TOKEN
+
+roles:
+  session-authority: true    # 单服设 true；群组服只在代理端设 true，子服设 false
 ```
 
-- **本地导入 `MC-API`**：构建直接读取 `libs/ultra-minecraft-api-${mc-api.version}.jar`（无需等待公共 Maven 仓库），并由 `common` 显式引入 `gson` 进行 Shade 打包与重定位（WebSocket 与 YAML 均为纯 Java 零依赖实现）：
+Core 配置里的 `session_authority` 和这里的 `session-authority` 是同一个开关。保存后执行：
 
-1. 在 `../ShitBotUltra-MC-API` 执行 `mvn -B -ntp clean verify`（或 `install`）。
-2. 将 `../ShitBotUltra-MC-API/target/ultra-minecraft-api-<version>.jar` 复制到 `libs/`。
-3. 若版本号变化，更新根 `pom.xml` 的 `<mc-api.version>`。
-4. 执行完整构建与测试：
+- `/sbu status`：查看连接状态、版本兼容性与开启的能力
+- `/sbu reload`：重新读取配置并重连
+
+两个命令都需要 `shitbotultra.admin`（默认 OP）。
+
+官方 Bukkit 插件目前尚未接通 AuthMe 密码重置（`actions.password-reset` 和 `password-change` 默认关闭）。
+
+## 构建与 AuthMe 预留（开发者）
+
+构建直接读取 `libs/` 下的 `ultra-minecraft-api-${mc-api.version}.jar`（更新方式见 [libs/README.md](libs/README.md)）：
 
 ```bash
 mvn -B -ntp verify
 ```
 
-## 快速配置
+发版时所有子模块统一由根 `pom.xml` 的 `<revision>` 控制，传 `-Drevision=<版本>` 即可：`mvn -B -ntp "-Drevision=1.0.0" verify`。
 
-首次启动会在 `plugins/ShitBotUltra/config.yml`（Velocity 为 `plugins/shitbotultra/config.yml`）生成默认配置，填写与 Core 一致的 `core.endpoint`、`node-id`、`network-id`、`server-id`、`identity-mode` 与 `token`（也支持环境变量 `SBU_NODE_TOKEN`），然后执行：
+Bukkit 侧预留了 [AuthMeHook.java](bukkit/src/main/java/shitbotteam/ultra/minecraft/bukkit/auth/AuthMeHook.java)（默认 `WIRED = false`）。要接通 AuthMe 时，把 AuthMe JAR 放进 `libs/`，在 `AuthMeHook` 调用 `AuthMeApi.getInstance()` 实现改密（不要把明文密码输出到日志或命令），然后把 `WIRED` 设为 `true` 并开启对应配置开关。
 
-- `/sbu status` — 查看连接状态、Core 版本、MC API 版本、兼容性结论（最新 / 兼容 / 可更新 / 不适配·需更新）与已注册能力
-- `/sbu reload` — 重新读取配置并重连 Core（需 `shitbotultra.admin` 权限）
-
-## AuthMe 对接预留
-
-Bukkit 模块已内置 [AuthMeHook.java](bukkit/src/main/java/shitbotteam/ultra/minecraft/bukkit/auth/AuthMeHook.java)（实现公共 `AuthProvider` 接口），当前默认 `WIRED = false` 且 `actions.password-reset` / `password-change` 默认关闭，避免未接入时误向 Core 声明能力。
-
-完成 AuthMe 联动时只需：
-1. 将 AuthMe JAR 放入 `libs/` 并在 `bukkit/pom.xml` 中以 `provided` / `system` 引入。
-2. 在 `AuthMeHook` 中调用 `AuthMeApi.getInstance()` 完成 `isRegistered` → `changePassword` → 在线时可选 `forceLogout`（**严禁**将明文密码输出到日志或控制台命令）。
-3. 将 `AuthMeHook.WIRED` 设为 `true`，并在 `config.yml` 开启 `actions.password-reset` 与 `actions.password-change`。
-
-## 许可证
-
-本项目采用 [AGPL-3.0-only](LICENSE) 许可；打包依赖说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+许可证为 [AGPL-3.0-only](LICENSE)，依赖声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
